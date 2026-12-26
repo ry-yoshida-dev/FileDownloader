@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from file_server import FileServer
+from hugging_face_account import HubSettings
 from recording_progress import RecordingProgress
 from served_file import ServedFile
 from trusted_url_source import TrustedUrlSource
@@ -49,15 +50,37 @@ def test_downloads_verifies_and_caches(file_server: FileServer, downloader: File
 def test_cached_file_is_returned_offline(file_server: FileServer, downloader: FileDownloader) -> None:
     file_server.files["a.bin"] = ServedFile(CONTENT)
     path: Path = downloader.download(remote(file_server, "a.bin"))
-    offline: FileDownloader = FileDownloader(cache=downloader.cache, is_offline=True)
+    offline: FileDownloader = FileDownloader(cache=downloader.cache, hub_settings=HubSettings(is_offline=True))
     assert offline.download(remote(file_server, "missing.bin")) == path
 
 
 def test_offline_cache_miss_fails_without_request(file_server: FileServer, tmp_path: Path) -> None:
-    offline: FileDownloader = FileDownloader(cache=CacheDirectory(tmp_path), is_offline=True)
+    offline: FileDownloader = FileDownloader(cache=CacheDirectory(tmp_path), hub_settings=HubSettings(is_offline=True))
     with pytest.raises(DownloadError) as raised:
         offline.download(remote(file_server, "a.bin"))
     assert isinstance(raised.value.failures[0].error, SourceUnavailableError)
+    assert file_server.requests == []
+
+
+def test_offline_hub_settings_keep_url_sources_off_the_network(
+    file_server: FileServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    file_server.files["a.bin"] = ServedFile(CONTENT)
+    opened: list[str] = []
+
+    def refuse(transfer: HttpTransfer, url: str, *args: object, **kwargs: object) -> str:
+        opened.append(url)
+        raise AssertionError(f"{url} was requested while offline")
+
+    monkeypatch.setattr(HttpTransfer, "download", refuse)
+    offline: FileDownloader = FileDownloader(
+        cache=CacheDirectory(tmp_path), hub_settings=HubSettings(cache_directory=str(tmp_path / "hub"), is_offline=True)
+    )
+    with pytest.raises(DownloadError) as raised:
+        offline.download(remote(file_server, "a.bin", "mirror.bin"))
+    assert all(isinstance(failure.error, SourceUnavailableError) for failure in raised.value.failures)
+    assert len(raised.value.failures) == 2
+    assert opened == []
     assert file_server.requests == []
 
 

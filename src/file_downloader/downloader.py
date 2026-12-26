@@ -36,8 +36,6 @@ class FileDownloader:
         Where files are kept.
     policy : DownloadPolicy
         Hosts, digests, and sizes every download must meet; unrestricted by default.
-    is_offline : bool
-        Whether to use only cached files and never the network.
     is_archive_kept : bool
         Whether a downloaded archive is kept after its member is taken out; dropping it halves the disk used but
         downloads the archive again when another member is wanted.
@@ -48,9 +46,10 @@ class FileDownloader:
     http_transfer : HttpTransfer
         Timeout, block size, and user agent of HTTP(S) transfers.
     hub_settings : HubSettings
-        Token, endpoint, and cache of Hugging Face Hub sources; by default ``HF_TOKEN``, else the stored
-        ``hf auth login`` token, the ``HF_ENDPOINT`` endpoint, and the Hugging Face cache. ``is_offline`` of the
-        downloader also keeps Hub sources offline.
+        Token, endpoint, and cache of Hugging Face Hub sources, and the offline mode of every source: with
+        ``hub_settings.is_offline``, only cached copies are used and no source, of any kind, sends a request. By
+        default ``HF_TOKEN``, else the stored ``hf auth login`` token, the ``HF_ENDPOINT`` endpoint, the Hugging Face
+        cache, and online.
 
     Raises
     ------
@@ -60,7 +59,6 @@ class FileDownloader:
 
     cache: CacheDirectory = field(default_factory=CacheDirectory.default)
     policy: DownloadPolicy = field(default_factory=DownloadPolicy)
-    is_offline: bool = False
     is_archive_kept: bool = True
     lock_timeout_seconds: float | None = None
     progress_factory: TransferProgressFactory = SilentProgress
@@ -157,7 +155,7 @@ class FileDownloader:
                 return self._attempt(remote_file, source, is_offline=True, is_cache_refreshed=False)
             except (SourceUnavailableError, IntegrityError, PolicyViolationError) as error:
                 offline_failures.append(SourceFailure(source=source.description, error=error))
-        if self.is_offline:
+        if self.hub_settings.is_offline:
             raise DownloadError(remote_file.filename, tuple(offline_failures))
         failures: list[SourceFailure] = []
         for source in remote_file.sources:

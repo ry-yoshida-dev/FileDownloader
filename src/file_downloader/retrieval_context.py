@@ -13,7 +13,8 @@ class RetrievalContext:
     Attributes
     ----------
     is_offline : bool
-        Whether sources must not use the network and deliver only what they have cached.
+        Whether sources must not use the network and deliver only what they have cached: set for the first pass over
+        the caches of every source, and for every attempt while ``hub_settings.is_offline``.
     is_cache_refreshed : bool
         Whether sources managing a cache of their own must download the file again instead of using their copy,
         because that copy failed verification.
@@ -24,7 +25,7 @@ class RetrievalContext:
     http_transfer : HttpTransfer
         Transfers the bodies of HTTP(S) sources.
     hub_settings : HubSettings
-        Token, endpoint, and cache of Hugging Face Hub sources.
+        Token, endpoint, and cache of Hugging Face Hub sources; Hub sources follow ``is_offline`` of the attempt.
     """
 
     is_offline: bool

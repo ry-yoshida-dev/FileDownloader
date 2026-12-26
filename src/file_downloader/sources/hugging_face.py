@@ -61,7 +61,7 @@ class HuggingFaceSource(Source):
             ``hf://<repository_id>/<filename>@<revision>``, with ``datasets/`` or ``spaces/`` before the repository
             of those kinds.
         """
-        prefix: str = "" if self.repository_type is RepositoryType.MODEL else f"{self.repository_type.value}s/"
+        prefix: str = "" if self.repository_type is RepositoryType.MODEL else f"{self.repository_type.api_collection}/"
         return f"hf://{prefix}{self.repository_id}/{self.filename}@{self.revision}"
 
     def host(self, context: RetrievalContext) -> str:
@@ -122,7 +122,7 @@ class HuggingFaceSource(Source):
         # The base of the HTTP client's transport errors, which huggingface_hub re-exports without declaring it.
         transport_error: type[Exception] = cast(type[Exception], getattr(errors, "HTTPError"))
 
-        settings: HubSettings = context.hub_settings.with_offline(True) if context.is_offline else context.hub_settings
+        settings: HubSettings = context.hub_settings.with_offline(context.is_offline)
         try:
             downloaded: str = huggingface_hub.hf_hub_download(
                 repo_id=self.repository_id,

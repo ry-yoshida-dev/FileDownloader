@@ -27,7 +27,8 @@ Safeguards:
 - Concurrent processes downloading the same file transfer it once.
 - Hugging Face Hub sources use the token, endpoint, and cache of a
   [HuggingFaceAccount](https://github.com/ry-yoshida-dev/HuggingFaceAccount) `HubSettings` held by the downloader, never
-  settings `huggingface_hub` would read on its own, and the allowed hosts are checked against that endpoint.
+  settings `huggingface_hub` would read on its own, and the allowed hosts are checked against that endpoint. Its
+  `is_offline` keeps every source offline, URLs and Google Drive included, so one switch stops all requests.
 
 Module details are in [src/file_downloader/](src/file_downloader/README.md).
 
@@ -62,6 +63,7 @@ Take one file out of an archive, restrict downloads, and show progress with
 ```python
 import functools
 
+from hugging_face_account import HubSettings
 from progress_bar import ProgressBarReporter
 
 from file_downloader import ArchiveFormat, ArchiveMember, DownloadPolicy, FileDownloader, RemoteFile, UrlSource
@@ -77,15 +79,15 @@ downloader = FileDownloader(
     progress_factory=functools.partial(ProgressBarReporter, unit="B"),
 )
 onnx_path = downloader.download(graph)
-offline_path = FileDownloader(is_offline=True).download(graph)
+offline_path = FileDownloader(hub_settings=HubSettings(is_offline=True)).download(graph)  # no source sends a request
 ```
 
 Download from a private Hub repository with a token held in the program:
 
 ```python
-from hugging_face_account import AccessToken, GivenCredential, HubSettings
+from hugging_face_account import AccessToken
 
-hub = HubSettings(credential=GivenCredential(AccessToken.parse(token_text)))
+hub = HubSettings().with_token(AccessToken.parse(token_text))
 private_path = FileDownloader(hub_settings=hub).download(private_file)
 ```
 

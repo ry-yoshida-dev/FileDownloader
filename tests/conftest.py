@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 from file_server import FileServer, running_file_server
-from hugging_face_account import AnonymousCredential, HubSettings
+from hugging_face_account import CredentialSource, HubSettings
 from huggingface_hub import constants
 from huggingface_hub.utils import _auth  # pyright: ignore[reportPrivateUsage]
 
@@ -40,5 +40,5 @@ def context() -> RetrievalContext:
         max_size_bytes=None,
         progress_factory=SilentProgress,
         http_transfer=HttpTransfer(),
-        hub_settings=HubSettings(credential=AnonymousCredential()),
+        hub_settings=HubSettings(credential=CredentialSource.ANONYMOUS),
     )

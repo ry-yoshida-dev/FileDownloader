@@ -10,7 +10,7 @@ import huggingface_hub
 import pytest
 from fake_hub import FakeHub
 from file_server import FileServer
-from hugging_face_account import AccessToken, AnonymousCredential, GivenCredential, HubSettings, RepositoryType
+from hugging_face_account import AccessToken, CredentialSource, HubSettings, RepositoryType
 from huggingface_hub.errors import LocalEntryNotFoundError
 from served_file import ServedFile
 
@@ -243,10 +243,8 @@ def test_hugging_face_download_uses_the_settings(
     hub: FakeHub = FakeHub(hub_file(tmp_path, CONTENT))
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub.download)
     settings: HubSettings = HubSettings(
-        credential=GivenCredential(AccessToken.parse("hf_given")),
-        endpoint="https://hub.example.com",
-        cache_directory=tmp_path / "hub",
-    )
+        endpoint="https://hub.example.com", cache_directory=str(tmp_path / "hub")
+    ).with_token(AccessToken.parse("hf_given"))
     source: HuggingFaceSource = HuggingFaceSource(repository_id="o/r", filename="a.onnx")
     replace(downloader, hub_settings=settings).download(RemoteFile(filename="a.onnx", sources=(source,), sha256=DIGEST))
     (call,) = hub.calls  # the offline pass finds the file in the Hub cache
@@ -257,7 +255,7 @@ def test_hugging_face_download_uses_the_settings(
 
 
 def test_policy_checks_the_configured_hub_host(tmp_path: Path, downloader: FileDownloader) -> None:
-    settings: HubSettings = HubSettings(credential=AnonymousCredential(), endpoint="https://hub.example.com")
+    settings: HubSettings = HubSettings(credential=CredentialSource.ANONYMOUS, endpoint="https://hub.example.com")
     policy: DownloadPolicy = DownloadPolicy(allowed_hosts=frozenset({"huggingface.co"}))
     source: HuggingFaceSource = HuggingFaceSource(repository_id="o/r", filename="a.onnx")
     with pytest.raises(DownloadError, match="hub.example.com"):

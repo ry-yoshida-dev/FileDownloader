@@ -21,14 +21,10 @@ class SourceLocator:
     """
 
     HUGGING_FACE_PATTERN: ClassVar[re.Pattern[str]] = re.compile(
-        r"hf://(?:(?P<kind>datasets|spaces)/)?(?P<owner>[^/]+)/(?P<name>[^/]+)/(?P<path>[^@]+?)(?:@(?P<revision>[^@/]+))?"
+        r"hf://(?:(?P<collection>datasets|spaces)/)?(?P<owner>[^/]+)/(?P<name>[^/]+)/(?P<path>[^@]+?)(?:@(?P<revision>[^@/]+))?"
     )
     DRIVE_FILE_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"/file/d/(?P<id>[A-Za-z0-9_-]+)")
     DRIVE_HOSTS: ClassVar[frozenset[str]] = frozenset({"drive.google.com", "drive.usercontent.google.com"})
-    KINDS: ClassVar[dict[str, RepositoryType]] = {
-        "datasets": RepositoryType.DATASET,
-        "spaces": RepositoryType.SPACE,
-    }
 
     @classmethod
     def parse(cls, text: str) -> Source:
@@ -66,12 +62,14 @@ class SourceLocator:
         match: re.Match[str] | None = cls.HUGGING_FACE_PATTERN.fullmatch(text)
         if match is None:
             raise ValueError(f"{text!r} is not hf://[datasets/|spaces/]<owner>/<name>/<path>[@<revision>].")
-        kind: str | None = match.group("kind")
+        collection: str | None = match.group("collection")
         return HuggingFaceSource(
             repository_id=f"{match.group('owner')}/{match.group('name')}",
             filename=match.group("path"),
             revision=match.group("revision") or "main",
-            repository_type=cls.KINDS[kind] if kind is not None else RepositoryType.MODEL,
+            repository_type=RepositoryType.MODEL
+            if collection is None
+            else RepositoryType.from_api_collection(collection),
         )
 
     @classmethod
