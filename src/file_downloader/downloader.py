@@ -48,9 +48,9 @@ class FileDownloader:
     http_transfer : HttpTransfer
         Timeout, block size, and user agent of HTTP(S) transfers.
     hub_settings : HubSettings
-        Token, endpoint, and cache of Hugging Face Hub sources; by default the stored ``hf auth login`` token, the
-        ``HF_ENDPOINT`` endpoint, and the Hugging Face cache. ``is_offline`` of the downloader also keeps Hub sources
-        offline.
+        Token, endpoint, and cache of Hugging Face Hub sources; by default ``HF_TOKEN``, else the stored
+        ``hf auth login`` token, the ``HF_ENDPOINT`` endpoint, and the Hugging Face cache. ``is_offline`` of the
+        downloader also keeps Hub sources offline.
 
     Raises
     ------

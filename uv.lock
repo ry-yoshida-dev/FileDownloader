@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T09:02:40.636925Z"
+exclude-newer = "2026-12-19T09:08:24.787468Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -240,7 +240,7 @@ wheels = [
 [[package]]
 name = "hugging-face-account"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/HuggingFaceAccount.git#ea0c2dbce9526f8fdd300a77e0390fc8c894606a" }
+source = { git = "https://github.com/ry-yoshida-dev/HuggingFaceAccount.git#efe2ab64225e303b2f0dcb63dd0039aadf3e5b3a" }
 dependencies = [
     { name = "httpx2" },
     { name = "huggingface-hub" },
