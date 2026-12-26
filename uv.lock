@@ -7,8 +7,11 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T09:08:24.787468Z"
+exclude-newer = "2026-12-19T12:20:14.343756Z"
 exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+hugging-face-account = false
 
 [[package]]
 name = "anyio"
@@ -139,7 +142,7 @@ dev = [
 requires-dist = [
     { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.20" },
     { name = "filelock", specifier = ">=3.13" },
-    { name = "hugging-face-account", git = "https://github.com/ry-yoshida-dev/HuggingFaceAccount.git" },
+    { name = "hugging-face-account", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "huggingface-hub", specifier = ">=2.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
@@ -240,10 +243,14 @@ wheels = [
 [[package]]
 name = "hugging-face-account"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/HuggingFaceAccount.git#efe2ab64225e303b2f0dcb63dd0039aadf3e5b3a" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "httpx2" },
     { name = "huggingface-hub" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.1.0/hugging_face_account-0.1.0.tar.gz", hash = "sha256:bda5ae8f1e1bd714fbf96c4319e7105525a9e0bfe8848059c32c9cc849715d4d" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.1.0/hugging_face_account-0.1.0-py3-none-any.whl", hash = "sha256:2cb1eb8fd437d4be94fa58c5dda8dfa21b73c9aca31450751e5ab2608720ae09" },
 ]
 
 [[package]]

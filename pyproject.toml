@@ -21,7 +21,7 @@ classifiers = [
 dependencies = [
     "filelock>=3.13",
     "huggingface-hub>=2.0",
-    "hugging-face-account @ git+https://github.com/ry-yoshida-dev/HuggingFaceAccount.git",
+    "hugging-face-account>=0.1.0",
 ]
 
 [project.urls]
@@ -76,3 +76,12 @@ convention = "numpy"
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {hugging-face-account = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+explicit = true
+
+[tool.uv.sources]
+hugging-face-account = {index = "ry-yoshida-dev"}
