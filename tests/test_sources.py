@@ -12,6 +12,7 @@ from fake_hub import FakeHub
 from file_server import FileServer
 from hugging_face_account import AccessToken, CredentialSource, HubSettings, RepositoryType
 from huggingface_hub.errors import LocalEntryNotFoundError
+from recording_progress import RecordingProgress
 from served_file import ServedFile
 
 from file_downloader import (
@@ -105,6 +106,17 @@ def test_google_drive_virus_scan_form_is_confirmed(
     path: Path = downloader.download(RemoteFile(filename="a.bin", sources=(GoogleDriveSource("abc"),), sha256=DIGEST))
     assert path.read_bytes() == CONTENT
     assert any(path_ == "/confirmed" for path_, _ in file_server.requests)
+
+
+def test_google_drive_progress_receives_the_file_name(
+    file_server: FileServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(GoogleDriveSource, "DOWNLOAD_URL", file_server.url("download"))
+    monkeypatch.setattr(RecordingProgress, "finished", [])
+    file_server.files["download"] = ServedFile(CONTENT)
+    downloader: FileDownloader = FileDownloader(cache=CacheDirectory(tmp_path), progress_factory=RecordingProgress)
+    downloader.download(RemoteFile(filename="a.bin", sources=(GoogleDriveSource("abc"),), sha256=DIGEST))
+    assert RecordingProgress.finished == [(len(CONTENT), "a.bin", len(CONTENT))]
 
 
 @pytest.mark.parametrize("repository_id", ["a--b/c", "../x", "a/b/c", "-a/b", "a/b."])

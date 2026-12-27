@@ -71,7 +71,7 @@ class CommandLine:
         if HttpUrl.is_valid(location):
             with tempfile.TemporaryDirectory() as directory:
                 path: Path = Path(directory) / "download"
-                HttpTransfer(timeout_seconds=timeout).download(location, path, SilentProgress)
+                HttpTransfer(timeout_seconds=timeout).download(location, path, path.name, SilentProgress)
                 return FileVerifier.sha256(path), path.stat().st_size
         local: Path = Path(location).expanduser()
         if not local.is_file():

@@ -97,5 +97,7 @@ class UrlSource(Source):
         if context.is_offline:
             raise SourceUnavailableError(f"{self.url} is not cached and the downloader is offline.")
         staging_path.parent.mkdir(parents=True, exist_ok=True)
-        context.http_transfer.download(self.url, staging_path, context.progress_factory, context.max_size_bytes)
+        context.http_transfer.download(
+            self.url, staging_path, context.filename, context.progress_factory, context.max_size_bytes
+        )
         return RetrievedFile(path=staging_path, is_staged=True)

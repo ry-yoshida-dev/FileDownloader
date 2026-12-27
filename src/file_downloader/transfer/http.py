@@ -70,6 +70,7 @@ class HttpTransfer:
         self,
         url: str,
         destination: Path,
+        filename: str,
         progress_factory: TransferProgressFactory,
         max_size_bytes: int | None = None,
     ) -> str:
@@ -83,6 +84,9 @@ class HttpTransfer:
         destination : Path
             File to write, in an existing directory; when it exists, it is taken as the start of the body if its stored
             validator still matches.
+        filename : str
+            Name of the file, which describes the transfer to ``progress_factory``; ``destination`` may be named
+            otherwise.
         progress_factory : TransferProgressFactory
             Opens the progress of the transfer.
         max_size_bytes : int | None
@@ -104,7 +108,7 @@ class HttpTransfer:
         OSError
             If ``destination`` cannot be written, such as when the disk is full.
         """
-        return self._download(url, destination, progress_factory, max_size_bytes, is_retry=False)
+        return self._download(url, destination, filename, progress_factory, max_size_bytes, is_retry=False)
 
     def validator_path(self, destination: Path) -> Path:
         """
@@ -138,6 +142,7 @@ class HttpTransfer:
         self,
         url: str,
         destination: Path,
+        filename: str,
         progress_factory: TransferProgressFactory,
         max_size_bytes: int | None,
         is_retry: bool,
@@ -157,12 +162,12 @@ class HttpTransfer:
                     return ""
                 if not is_retry:
                     self.discard(destination)
-                    return self._download(url, destination, progress_factory, max_size_bytes, is_retry=True)
+                    return self._download(url, destination, filename, progress_factory, max_size_bytes, is_retry=True)
             raise SourceUnavailableError(f"HTTP {error.code} {error.reason} from {url}") from error
         except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
             raise SourceUnavailableError(f"request to {url} failed: {error}") from error
         with response:
-            return self._receive(url, response, destination, offset, progress_factory, max_size_bytes)
+            return self._receive(url, response, destination, offset, filename, progress_factory, max_size_bytes)
 
     def _receive(
         self,
@@ -170,6 +175,7 @@ class HttpTransfer:
         response: http.client.HTTPResponse,
         destination: Path,
         offset: int,
+        filename: str,
         progress_factory: TransferProgressFactory,
         max_size_bytes: int | None,
     ) -> str:
@@ -191,7 +197,7 @@ class HttpTransfer:
             raise PolicyViolationError(f"{url} has {total} bytes, more than the {max_size_bytes} allowed.")
         with (
             destination.open("ab" if is_resumed else "wb") as file,
-            progress_factory(total=total, description=destination.name) as progress,
+            progress_factory(total=total, description=filename) as progress,
         ):
             progress.advance(start)
             limit: int | None = None if max_size_bytes is None else max_size_bytes - start

@@ -5,6 +5,21 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [Unreleased]
+
+### Fixed
+
+- `progress_factory` received the name of the partial transfer, a 64-digit hash, as `description` for URL and Google
+  Drive sources. It now receives `RemoteFile.filename`.
+- Type checkers rejected `functools.partial(ProgressBarReporter, unit="B")` as a `TransferProgressFactory`, because the
+  parameters of the two `advance` methods have different names. `TransferProgress.advance` now takes its argument by
+  position only.
+
+### Changed
+
+- **Breaking:** `RetrievalContext` has a required `filename`, and `HttpTransfer.download` takes a `filename` after
+  `destination`. Only code that builds a context or calls the transfer itself, such as an own `Source`, has to pass it.
+
 ## [0.2.0] - 2026-12-26
 
 ### Fixed
