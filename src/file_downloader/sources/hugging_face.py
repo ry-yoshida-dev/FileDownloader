@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import cast
 from urllib.parse import urlsplit
 
-from hugging_face_account import HubSettings, RepositoryId, RepositoryType
+from hugging_face_account import HubSettings, RepositoryIdValidator, RepositoryType
 
 from ..errors import SourceUnavailableError
 from ..retrieval_context import RetrievalContext
@@ -44,7 +44,7 @@ class HuggingFaceSource(Source):
     repository_type: RepositoryType = RepositoryType.MODEL
 
     def __post_init__(self) -> None:
-        RepositoryId.validate(self.repository_id)
+        RepositoryIdValidator.validate(self.repository_id)
         if not self.filename or self.filename.startswith("/") or self.filename.endswith("/"):
             raise ValueError(f"filename must be a path without leading or trailing '/'. got {self.filename!r}")
         if not self.revision:

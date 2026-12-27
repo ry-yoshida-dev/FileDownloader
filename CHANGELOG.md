@@ -17,6 +17,7 @@ the API.
 
 ### Changed
 
+- The lowest version of `hugging-face-account` is 0.4.0, which names its check of repository ids `RepositoryIdValidator`.
 - **Breaking:** `RetrievalContext` has a required `filename`, and `HttpTransfer.download` takes a `filename` after
   `destination`. Only code that builds a context or calls the transfer itself, such as an own `Source`, has to pass it.
 
