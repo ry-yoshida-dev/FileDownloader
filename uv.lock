@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T13:20:53.494214Z"
+exclude-newer = "2026-12-20T23:55:02.775244Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -142,7 +142,7 @@ dev = [
 requires-dist = [
     { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.20" },
     { name = "filelock", specifier = ">=3.13" },
-    { name = "hugging-face-account", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "hugging-face-account", specifier = ">=0.4.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "huggingface-hub", specifier = ">=2.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
@@ -242,15 +242,15 @@ wheels = [
 
 [[package]]
 name = "hugging-face-account"
-version = "0.2.0"
+version = "0.4.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "httpx2" },
     { name = "huggingface-hub" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.2.0/hugging_face_account-0.2.0.tar.gz", hash = "sha256:e9c5571da2664c2e49cc51e3ce670611d1ff5c504c4aa4bb157fdfbfa5c1ed9c" }
+sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.4.0/hugging_face_account-0.4.0.tar.gz", hash = "sha256:128919084953be7d2bad765991a17faee4c44818bf225c0f9a6f27fd3d3c59dd" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.2.0/hugging_face_account-0.2.0-py3-none-any.whl", hash = "sha256:385a88b1e820d0d44646b93ad5c30eb8375aaf4073b106d955709218cc6042f8" },
+    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.4.0/hugging_face_account-0.4.0-py3-none-any.whl", hash = "sha256:4870f7a6e096e29d5c262b10c32465003fec2fdb1e05e726adf2e014419b4f10" },
 ]
 
 [[package]]

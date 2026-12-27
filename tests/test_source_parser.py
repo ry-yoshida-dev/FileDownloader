@@ -5,7 +5,7 @@ from file_downloader import (
     GoogleDriveSource,
     HuggingFaceSource,
     Source,
-    SourceLocator,
+    SourceParser,
     UrlSource,
 )
 
@@ -21,7 +21,7 @@ from file_downloader import (
     ],
 )
 def test_description_round_trips(source: Source) -> None:
-    assert SourceLocator.parse(source.description) == source
+    assert SourceParser.parse(source.description) == source
 
 
 @pytest.mark.parametrize(
@@ -35,10 +35,10 @@ def test_description_round_trips(source: Source) -> None:
     ],
 )
 def test_parses_common_forms(text: str, expected: Source) -> None:
-    assert SourceLocator.parse(text) == expected
+    assert SourceParser.parse(text) == expected
 
 
 @pytest.mark.parametrize("text", ["", "owner/repo/file", "hf://o/r", "hf://a--b/r/f", "ftp://example.com/a"])
 def test_rejects_unknown_forms(text: str) -> None:
     with pytest.raises(ValueError):
-        SourceLocator.parse(text)
+        SourceParser.parse(text)

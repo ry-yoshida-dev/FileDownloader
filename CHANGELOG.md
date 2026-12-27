@@ -5,6 +5,20 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** classes named after an action or a value are named after what they do. The old names are gone:
+
+| Before | After |
+| ------ | ----- |
+| `HttpTransfer` | `HttpDownloader` |
+| `FileDownloader.http_transfer`, `RetrievalContext.http_transfer` | `FileDownloader.http_downloader`, `RetrievalContext.http_downloader` |
+| `SourceLocator` | `SourceParser` |
+| `HttpUrl` | `HttpUrlValidator` |
+| `Sha256Digest` | `Sha256DigestValidator` |
+
 ## [0.2.0] - 2026-12-26
 
 ### Fixed

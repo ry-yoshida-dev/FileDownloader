@@ -7,8 +7,8 @@ from typing import TextIO
 
 from ..errors import PolicyViolationError, SourceUnavailableError
 from ..file_verifier import FileVerifier
-from ..identifiers import HttpUrl
-from ..transfer import HttpTransfer, SilentProgress
+from ..identifiers import HttpUrlValidator
+from ..transfer import HttpDownloader, SilentProgress
 
 
 class CommandLine:
@@ -68,10 +68,10 @@ class CommandLine:
 
     @staticmethod
     def _digest(location: str, timeout: float) -> tuple[str, int]:
-        if HttpUrl.is_valid(location):
+        if HttpUrlValidator.is_valid(location):
             with tempfile.TemporaryDirectory() as directory:
                 path: Path = Path(directory) / "download"
-                HttpTransfer(timeout_seconds=timeout).download(location, path, SilentProgress)
+                HttpDownloader(timeout_seconds=timeout).download(location, path, SilentProgress)
                 return FileVerifier.sha256(path), path.stat().st_size
         local: Path = Path(location).expanduser()
         if not local.is_file():

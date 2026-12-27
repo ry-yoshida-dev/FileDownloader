@@ -2,9 +2,9 @@ import urllib.parse
 from typing import ClassVar
 
 
-class HttpUrl:
+class HttpUrlValidator:
     """
-    Rules of an absolute HTTP or HTTPS URL written in ASCII, as accepted for downloads.
+    Checks that a text is an absolute HTTP or HTTPS URL written in ASCII, as accepted for downloads.
     """
 
     SCHEMES: ClassVar[frozenset[str]] = frozenset({"http", "https"})

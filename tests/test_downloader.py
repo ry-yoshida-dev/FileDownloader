@@ -13,7 +13,7 @@ from file_downloader import (
     CacheDirectory,
     DownloadError,
     FileDownloader,
-    HttpTransfer,
+    HttpDownloader,
     IntegrityError,
     RemoteFile,
     SourceUnavailableError,
@@ -68,11 +68,11 @@ def test_offline_hub_settings_keep_url_sources_off_the_network(
     file_server.files["a.bin"] = ServedFile(CONTENT)
     opened: list[str] = []
 
-    def refuse(transfer: HttpTransfer, url: str, *args: object, **kwargs: object) -> str:
+    def refuse(downloader: HttpDownloader, url: str, *args: object, **kwargs: object) -> str:
         opened.append(url)
         raise AssertionError(f"{url} was requested while offline")
 
-    monkeypatch.setattr(HttpTransfer, "download", refuse)
+    monkeypatch.setattr(HttpDownloader, "download", refuse)
     offline: FileDownloader = FileDownloader(
         cache=CacheDirectory(tmp_path), hub_settings=HubSettings(cache_directory=str(tmp_path / "hub"), is_offline=True)
     )
@@ -154,7 +154,7 @@ def test_complete_partial_file_is_accepted_on_unsatisfiable_range(
     partial: Path = staging(downloader, file_server, "a.bin")
     partial.parent.mkdir(parents=True)
     partial.write_bytes(CONTENT)
-    downloader.http_transfer.validator_path(partial).write_text(ServedFile(CONTENT).etag)
+    downloader.http_downloader.validator_path(partial).write_text(ServedFile(CONTENT).etag)
     assert downloader.download(remote(file_server, "a.bin")).read_bytes() == CONTENT
     assert file_server.request_count("a.bin") == 1
 
@@ -166,7 +166,7 @@ def test_corrupt_resumed_file_is_downloaded_again_from_start(
     partial: Path = staging(downloader, file_server, "a.bin")
     partial.parent.mkdir(parents=True)
     partial.write_bytes(b"\xff" * 1000)
-    downloader.http_transfer.validator_path(partial).write_text(ServedFile(CONTENT).etag)
+    downloader.http_downloader.validator_path(partial).write_text(ServedFile(CONTENT).etag)
     assert downloader.download(remote(file_server, "a.bin")).read_bytes() == CONTENT
     assert [headers.get("Range") for _, headers in file_server.requests] == ["bytes=1000-", None]
 
@@ -176,7 +176,7 @@ def test_server_ignoring_range_replaces_partial_file(file_server: FileServer, do
     partial: Path = staging(downloader, file_server, "a.bin")
     partial.parent.mkdir(parents=True)
     partial.write_bytes(b"stale partial content")
-    downloader.http_transfer.validator_path(partial).write_text(ServedFile(CONTENT).etag)
+    downloader.http_downloader.validator_path(partial).write_text(ServedFile(CONTENT).etag)
     assert downloader.download(remote(file_server, "a.bin")).read_bytes() == CONTENT
 
 
@@ -228,4 +228,4 @@ def test_lock_timeout_must_not_be_negative(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="lock_timeout_seconds"):
         FileDownloader(cache=CacheDirectory(tmp_path), lock_timeout_seconds=-1.0)
     with pytest.raises(ValueError, match="timeout_seconds"):
-        HttpTransfer(timeout_seconds=0.0)
+        HttpDownloader(timeout_seconds=0.0)

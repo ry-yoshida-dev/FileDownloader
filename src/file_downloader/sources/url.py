@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..errors import SourceUnavailableError
-from ..identifiers import HttpUrl
+from ..identifiers import HttpUrlValidator
 from ..retrieval_context import RetrievalContext
 from ..retrieved_file import RetrievedFile
 from ..source import Source
@@ -28,7 +28,7 @@ class UrlSource(Source):
     url: str
 
     def __post_init__(self) -> None:
-        HttpUrl.validate(self.url)
+        HttpUrlValidator.validate(self.url)
 
     @property
     def description(self) -> str:
@@ -97,5 +97,5 @@ class UrlSource(Source):
         if context.is_offline:
             raise SourceUnavailableError(f"{self.url} is not cached and the downloader is offline.")
         staging_path.parent.mkdir(parents=True, exist_ok=True)
-        context.http_transfer.download(self.url, staging_path, context.progress_factory, context.max_size_bytes)
+        context.http_downloader.download(self.url, staging_path, context.progress_factory, context.max_size_bytes)
         return RetrievedFile(path=staging_path, is_staged=True)

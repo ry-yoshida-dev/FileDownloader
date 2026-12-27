@@ -21,7 +21,7 @@ classifiers = [
 dependencies = [
     "filelock>=3.13",
     "huggingface-hub>=2.0",
-    "hugging-face-account>=0.2.0",
+    "hugging-face-account>=0.4.0",
 ]
 
 [project.urls]

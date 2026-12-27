@@ -2,9 +2,9 @@ import re
 from typing import ClassVar
 
 
-class Sha256Digest:
+class Sha256DigestValidator:
     """
-    Rules of a sha256 digest written as text: 64 lowercase hexadecimal digits.
+    Checks that a text is a sha256 digest: 64 lowercase hexadecimal digits.
     """
 
     PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"[0-9a-f]{64}")

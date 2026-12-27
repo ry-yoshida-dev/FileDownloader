@@ -127,13 +127,13 @@ class GoogleDriveSource(Source):
         staging_path.parent.mkdir(parents=True, exist_ok=True)
         url: str = self.download_url
         for _ in range(2):
-            content_type: str = context.http_transfer.download(
+            content_type: str = context.http_downloader.download(
                 url, staging_path, context.progress_factory, context.max_size_bytes
             )
             if not self._is_page(content_type, staging_path):
                 return RetrievedFile(path=staging_path, is_staged=True)
             confirmation_url: str | None = self._confirmation_url(staging_path)
-            context.http_transfer.discard(staging_path)
+            context.http_downloader.discard(staging_path)
             if confirmation_url is None:
                 break
             url = confirmation_url

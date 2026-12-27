@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from hugging_face_account import HubSettings
 
-from .transfer import HttpTransfer, TransferProgressFactory
+from .transfer import HttpDownloader, TransferProgressFactory
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -22,7 +22,7 @@ class RetrievalContext:
         Largest file accepted, or ``None`` for no limit; HTTP(S) transfers stop as soon as it is exceeded.
     progress_factory : TransferProgressFactory
         Opens the progress of each transfer.
-    http_transfer : HttpTransfer
+    http_downloader : HttpDownloader
         Transfers the bodies of HTTP(S) sources.
     hub_settings : HubSettings
         Token, endpoint, and cache of Hugging Face Hub sources; Hub sources follow ``is_offline`` of the attempt.
@@ -32,5 +32,5 @@ class RetrievalContext:
     is_cache_refreshed: bool
     max_size_bytes: int | None
     progress_factory: TransferProgressFactory
-    http_transfer: HttpTransfer
+    http_downloader: HttpDownloader
     hub_settings: HubSettings

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import PurePath
 
 from .archive import ArchiveMember
-from .identifiers import Sha256Digest
+from .identifiers import Sha256DigestValidator
 from .source import Source
 
 
@@ -51,7 +51,7 @@ class RemoteFile:
         if not self.sources:
             raise ValueError("sources must contain at least one source.")
         if self.sha256 is not None:
-            Sha256Digest.validate(self.sha256)
+            Sha256DigestValidator.validate(self.sha256)
         if self.size_bytes is not None and self.size_bytes < 0:
             raise ValueError(f"size_bytes must not be negative. got {self.size_bytes}")
         unauthenticated: list[str] = [s.description for s in self.sources if not s.is_transport_authenticated]
