@@ -94,10 +94,10 @@ private_path = FileDownloader(hub_settings=hub).download(private_file)
 Build sources from configuration text:
 
 ```python
-from file_downloader import SourceLocator
+from file_downloader import SourceParser
 
-source = SourceLocator.parse("hf://owner/model/weights/model.safetensors@v1.0")
-drive = SourceLocator.parse("https://drive.google.com/file/d/1AbCdEf/view?usp=sharing")
+source = SourceParser.parse("hf://owner/model/weights/model.safetensors@v1.0")
+drive = SourceParser.parse("https://drive.google.com/file/d/1AbCdEf/view?usp=sharing")
 ```
 
 The cache is `$FILE_DOWNLOADER_CACHE`, else `$XDG_CACHE_HOME/file_downloader`, else `~/.cache/file_downloader`;

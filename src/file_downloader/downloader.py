@@ -13,7 +13,7 @@ from .remote_file import RemoteFile
 from .retrieval_context import RetrievalContext
 from .retrieved_file import RetrievedFile
 from .source import Source
-from .transfer import HttpTransfer, SilentProgress, TransferProgressFactory
+from .transfer import HttpDownloader, SilentProgress, TransferProgressFactory
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,7 +43,7 @@ class FileDownloader:
         Longest wait for another process downloading the same file, or ``None`` to wait indefinitely.
     progress_factory : TransferProgressFactory
         Opens the progress of each transfer; nothing is shown by default.
-    http_transfer : HttpTransfer
+    http_downloader : HttpDownloader
         Timeout, block size, and user agent of HTTP(S) transfers.
     hub_settings : HubSettings
         Token, endpoint, and cache of Hugging Face Hub sources, and the offline mode of every source: with
@@ -62,7 +62,7 @@ class FileDownloader:
     is_archive_kept: bool = True
     lock_timeout_seconds: float | None = None
     progress_factory: TransferProgressFactory = SilentProgress
-    http_transfer: HttpTransfer = field(default_factory=HttpTransfer)
+    http_downloader: HttpDownloader = field(default_factory=HttpDownloader)
     hub_settings: HubSettings = field(default_factory=HubSettings)
 
     def __post_init__(self) -> None:
@@ -194,7 +194,7 @@ class FileDownloader:
             is_cache_refreshed=is_cache_refreshed,
             max_size_bytes=self.policy.max_size_bytes,
             progress_factory=self.progress_factory,
-            http_transfer=self.http_transfer,
+            http_downloader=self.http_downloader,
             hub_settings=self.hub_settings,
         )
 
@@ -205,14 +205,14 @@ class FileDownloader:
         self._verify_staged(remote_file, retrieved.path)
         cached: Path = self.cache.file_path(remote_file)
         os.replace(retrieved.path, cached)
-        self.http_transfer.validator_path(retrieved.path).unlink(missing_ok=True)
+        self.http_downloader.validator_path(retrieved.path).unlink(missing_ok=True)
         return cached
 
     def _verify_staged(self, remote_file: RemoteFile, path: Path) -> None:
         try:
             FileVerifier.verify(path, remote_file.size_bytes, remote_file.sha256)
         except IntegrityError:
-            self.http_transfer.discard(path)
+            self.http_downloader.discard(path)
             raise
 
     def _verify_external(self, remote_file: RemoteFile, path: Path) -> None:

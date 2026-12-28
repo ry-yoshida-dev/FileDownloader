@@ -17,9 +17,22 @@ the API.
 
 ### Changed
 
-- The lowest version of `hugging-face-account` is 0.4.0, which names its check of repository ids `RepositoryIdValidator`.
-- **Breaking:** `RetrievalContext` has a required `filename`, and `HttpTransfer.download` takes a `filename` after
+- **Breaking:** `RetrievalContext` has a required `filename`, and `HttpDownloader.download` takes a `filename` after
   `destination`. Only code that builds a context or calls the transfer itself, such as an own `Source`, has to pass it.
+
+## [0.3.0] - 2026-12-28
+
+### Changed
+
+- **Breaking:** classes named after an action or a value are named after what they do. The old names are gone:
+
+| Before | After |
+| ------ | ----- |
+| `HttpTransfer` | `HttpDownloader` |
+| `FileDownloader.http_transfer`, `RetrievalContext.http_transfer` | `FileDownloader.http_downloader`, `RetrievalContext.http_downloader` |
+| `SourceLocator` | `SourceParser` |
+| `HttpUrl` | `HttpUrlValidator` |
+| `Sha256Digest` | `Sha256DigestValidator` |
 
 ## [0.2.0] - 2026-12-26
 

@@ -4,12 +4,12 @@ from typing import ClassVar
 
 from hugging_face_account import RepositoryType
 
-from .identifiers import HttpUrl
+from .identifiers import HttpUrlValidator
 from .source import Source
 from .sources import GoogleDriveSource, HuggingFaceSource, UrlSource
 
 
-class SourceLocator:
+class SourceParser:
     """
     Turns the text of a source, as written in configuration files, into a `Source`; the inverse of its description.
 
@@ -48,7 +48,7 @@ class SourceLocator:
         """
         if text.startswith("hf://"):
             return cls._parse_hugging_face(text)
-        if not HttpUrl.is_valid(text):
+        if not HttpUrlValidator.is_valid(text):
             raise ValueError(f"{text!r} is neither a hf:// URI nor an HTTP(S) URL.")
         parts: urllib.parse.SplitResult = urllib.parse.urlsplit(text)
         if parts.hostname in cls.DRIVE_HOSTS:

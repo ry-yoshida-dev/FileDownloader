@@ -7,7 +7,7 @@ from hugging_face_account import CredentialSource, HubSettings
 from huggingface_hub import constants
 from huggingface_hub.utils import _auth  # pyright: ignore[reportPrivateUsage]
 
-from file_downloader import CacheDirectory, FileDownloader, HttpTransfer, RetrievalContext, SilentProgress
+from file_downloader import CacheDirectory, FileDownloader, HttpDownloader, RetrievalContext, SilentProgress
 
 TOKEN_VARIABLES: tuple[str, ...] = ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HF_OIDC_RESOURCE", "HF_OIDC_ID_TOKEN")
 
@@ -29,7 +29,7 @@ def file_server() -> Iterator[FileServer]:
 
 @pytest.fixture
 def downloader(tmp_path: Path) -> FileDownloader:
-    return FileDownloader(cache=CacheDirectory(tmp_path / "cache"), http_transfer=HttpTransfer(timeout_seconds=5.0))
+    return FileDownloader(cache=CacheDirectory(tmp_path / "cache"), http_downloader=HttpDownloader(timeout_seconds=5.0))
 
 
 @pytest.fixture
@@ -40,6 +40,6 @@ def context() -> RetrievalContext:
         is_cache_refreshed=False,
         max_size_bytes=None,
         progress_factory=SilentProgress,
-        http_transfer=HttpTransfer(),
+        http_downloader=HttpDownloader(),
         hub_settings=HubSettings(credential=CredentialSource.ANONYMOUS),
     )

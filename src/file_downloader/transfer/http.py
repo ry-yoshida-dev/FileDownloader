@@ -14,7 +14,7 @@ from .secure_redirect_handler import SecureRedirectHandler
 
 
 @dataclass(frozen=True, kw_only=True)
-class HttpTransfer:
+class HttpDownloader:
     """
     Streams an HTTP(S) response body into a file, resuming a partial file only when it belongs to the same body.
 

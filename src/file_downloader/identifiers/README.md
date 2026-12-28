@@ -8,5 +8,5 @@ Validation rules of the textual identifiers that declare remote files, shared by
 
 | Component | Description |
 | --------- | ----------- |
-| [sha256_digest.py](./sha256_digest.py) | `Sha256Digest`: 64 lowercase hexadecimal digits. |
-| [http_url.py](./http_url.py) | `HttpUrl`: absolute HTTP(S) URL in ASCII. |
+| [sha256_digest_validator.py](./sha256_digest_validator.py) | `Sha256DigestValidator`: checks for 64 lowercase hexadecimal digits. |
+| [http_url_validator.py](./http_url_validator.py) | `HttpUrlValidator`: checks for an absolute HTTP(S) URL in ASCII. |

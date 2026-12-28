@@ -19,7 +19,7 @@ Unit tests run against a local HTTP server and a fake Hugging Face download func
 | [test_downloader.py](./test_downloader.py) | Caching, offline use, mirror fallback, integrity, conditional resumption, retries, concurrency, removal, redirects. |
 | [test_policy.py](./test_policy.py) | Required digests, allowed hosts, and size limits before and during transfers. |
 | [test_sources.py](./test_sources.py) | Source validation, safe redirects, Google Drive pages and forms, and the Hugging Face cache, retries, and errors. |
-| [test_source_locator.py](./test_source_locator.py) | Parsing sources from text and round trips of their descriptions. |
+| [test_source_parser.py](./test_source_parser.py) | Parsing sources from text and round trips of their descriptions. |
 | [test_archive.py](./test_archive.py) | Extracting members, `./` paths, links, corrupt archives, and dropping archives. |
 | [test_remote_file.py](./test_remote_file.py) | `RemoteFile` and `ArchiveMember` validation. |
 | [test_cli.py](./test_cli.py) | `digest` of files and URLs, failures, and argument validation. |
