@@ -15,7 +15,7 @@ cache.
 | [source.py](./source.py) | `Source`: a place a file can be retrieved from. |
 | [sources/](./sources/README.md) | Hugging Face, URL, and Google Drive sources. |
 | [source_parser.py](./source_parser.py) | `SourceParser`: builds a source from a `hf://` URI, Google Drive link, or URL. |
-| [retrieval_context.py](./retrieval_context.py) | `RetrievalContext`: offline mode, cache refresh, size limit, progress, and HTTP transfer given to sources. |
+| [retrieval_context.py](./retrieval_context.py) | `RetrievalContext`: file name, offline mode, cache refresh, size limit, progress, and HTTP transfer given to sources. |
 | [retrieved_file.py](./retrieved_file.py) | `RetrievedFile`: a delivered file before verification, staged or in a source's own cache. |
 | [file_verifier.py](./file_verifier.py) | `FileVerifier`: checks size and sha256 digest. |
 | [cache_directory.py](./cache_directory.py) | `CacheDirectory`: cache location, layout of entries, verification markers, locks, and removal. |

@@ -128,7 +128,7 @@ class GoogleDriveSource(Source):
         url: str = self.download_url
         for _ in range(2):
             content_type: str = context.http_downloader.download(
-                url, staging_path, context.progress_factory, context.max_size_bytes
+                url, staging_path, context.filename, context.progress_factory, context.max_size_bytes
             )
             if not self._is_page(content_type, staging_path):
                 return RetrievedFile(path=staging_path, is_staged=True)

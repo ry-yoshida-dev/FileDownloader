@@ -7,6 +7,19 @@ the API.
 
 ## [Unreleased]
 
+### Fixed
+
+- `progress_factory` received the name of the partial transfer, a 64-digit hash, as `description` for URL and Google
+  Drive sources. It now receives `RemoteFile.filename`.
+- Type checkers rejected `functools.partial(ProgressBarReporter, unit="B")` as a `TransferProgressFactory`, because the
+  parameters of the two `advance` methods have different names. `TransferProgress.advance` now takes its argument by
+  position only.
+
+### Changed
+
+- **Breaking:** `RetrievalContext` has a required `filename`, and `HttpDownloader.download` takes a `filename` after
+  `destination`. Only code that builds a context or calls the transfer itself, such as an own `Source`, has to pass it.
+
 ## [0.3.0] - 2026-12-28
 
 ### Changed

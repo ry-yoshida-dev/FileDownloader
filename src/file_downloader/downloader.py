@@ -166,7 +166,7 @@ class FileDownloader:
         raise DownloadError(remote_file.filename, tuple(failures))
 
     def _attempt_online(self, remote_file: RemoteFile, source: Source) -> Path:
-        self.policy.check_source(source, self._context(is_offline=False, is_cache_refreshed=False))
+        self.policy.check_source(source, self._context(remote_file, is_offline=False, is_cache_refreshed=False))
         is_resuming: bool = self.cache.staging_path(remote_file, source.description).is_file()
         retrieved: RetrievedFile = self._retrieve(remote_file, source, is_offline=False, is_cache_refreshed=False)
         try:
@@ -184,11 +184,12 @@ class FileDownloader:
     def _retrieve(
         self, remote_file: RemoteFile, source: Source, is_offline: bool, is_cache_refreshed: bool
     ) -> RetrievedFile:
-        context: RetrievalContext = self._context(is_offline, is_cache_refreshed)
+        context: RetrievalContext = self._context(remote_file, is_offline, is_cache_refreshed)
         return source.retrieve(self.cache.staging_path(remote_file, source.description), context)
 
-    def _context(self, is_offline: bool, is_cache_refreshed: bool) -> RetrievalContext:
+    def _context(self, remote_file: RemoteFile, is_offline: bool, is_cache_refreshed: bool) -> RetrievalContext:
         return RetrievalContext(
+            filename=remote_file.filename,
             is_offline=is_offline,
             is_cache_refreshed=is_cache_refreshed,
             max_size_bytes=self.policy.max_size_bytes,

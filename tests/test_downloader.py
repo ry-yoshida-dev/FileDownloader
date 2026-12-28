@@ -207,12 +207,12 @@ def test_file_without_digest_is_kept_until_removed(file_server: FileServer, down
     assert downloader.download(remote_file).read_bytes() == b"changed"
 
 
-def test_progress_receives_every_byte(file_server: FileServer, tmp_path: Path) -> None:
+def test_progress_receives_the_file_name_and_every_byte(file_server: FileServer, tmp_path: Path) -> None:
     file_server.files["a.bin"] = ServedFile(CONTENT)
     RecordingProgress.finished = []
     downloader: FileDownloader = FileDownloader(cache=CacheDirectory(tmp_path), progress_factory=RecordingProgress)
     downloader.download(remote(file_server, "a.bin"))
-    assert RecordingProgress.finished == [(len(CONTENT), RecordingProgress.finished[0][1], len(CONTENT))]
+    assert RecordingProgress.finished == [(len(CONTENT), "weights.bin", len(CONTENT))]
 
 
 def test_redirects_are_followed_but_not_to_other_schemes(file_server: FileServer, downloader: FileDownloader) -> None:

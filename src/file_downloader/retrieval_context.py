@@ -12,6 +12,8 @@ class RetrievalContext:
 
     Attributes
     ----------
+    filename : str
+        Name of the file retrieved, ``RemoteFile.filename``, shown by the progress of its transfers.
     is_offline : bool
         Whether sources must not use the network and deliver only what they have cached: set for the first pass over
         the caches of every source, and for every attempt while ``hub_settings.is_offline``.
@@ -28,6 +30,7 @@ class RetrievalContext:
         Token, endpoint, and cache of Hugging Face Hub sources; Hub sources follow ``is_offline`` of the attempt.
     """
 
+    filename: str
     is_offline: bool
     is_cache_refreshed: bool
     max_size_bytes: int | None

@@ -17,5 +17,5 @@ class RecordingProgress:
     def __exit__(self, *exception: object) -> None:
         RecordingProgress.finished.append((self.total, self.description, self.count))
 
-    def advance(self, amount: int) -> None:
-        self.count += amount
+    def advance(self, step: int) -> None:
+        self.count += step

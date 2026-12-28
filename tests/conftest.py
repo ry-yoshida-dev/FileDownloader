@@ -35,6 +35,7 @@ def downloader(tmp_path: Path) -> FileDownloader:
 @pytest.fixture
 def context() -> RetrievalContext:
     return RetrievalContext(
+        filename="a.bin",
         is_offline=False,
         is_cache_refreshed=False,
         max_size_bytes=None,
