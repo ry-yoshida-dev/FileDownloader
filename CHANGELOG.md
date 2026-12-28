@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Fixed
 
 - `progress_factory` received the name of the partial transfer, a 64-digit hash, as `description` for URL and Google
