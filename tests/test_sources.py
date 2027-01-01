@@ -108,6 +108,47 @@ def test_google_drive_virus_scan_form_is_confirmed(
     assert any(path_ == "/confirmed" for path_, _ in file_server.requests)
 
 
+@pytest.mark.parametrize(
+    ("host", "file_id"), [("http://localhost:1", "abc"), ("", "another")], ids=["other-host", "other-file"]
+)
+def test_google_drive_form_leading_elsewhere_is_not_followed(
+    host: str, file_id: str, file_server: FileServer, downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(GoogleDriveSource, "DOWNLOAD_URL", file_server.url("download"))
+    action: str = f"{host or file_server.base_url}/confirmed"
+    form: str = f'<form action="{action}"><input type="hidden" name="id" value="{file_id}"></form>'
+    file_server.files["download"] = ServedFile(form.encode(), content_type="text/html")
+    file_server.files["confirmed"] = ServedFile(CONTENT)
+    with pytest.raises(DownloadError, match="page instead"):
+        downloader.download(RemoteFile(filename="a.bin", sources=(GoogleDriveSource("abc"),), sha256=DIGEST))
+    assert [path for path, _ in file_server.requests] == ["/download"]
+
+
+def test_google_drive_form_is_confirmed_once_only(
+    file_server: FileServer, downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(GoogleDriveSource, "DOWNLOAD_URL", file_server.url("download"))
+    form: str = f'<form action="{file_server.url("download")}"><input type="hidden" name="id" value="abc"></form>'
+    file_server.files["download"] = ServedFile(form.encode(), content_type="text/html")
+    with pytest.raises(DownloadError, match="page instead"):
+        downloader.download(RemoteFile(filename="a.bin", sources=(GoogleDriveSource("abc"),), sha256=DIGEST))
+    assert file_server.request_count("download") == 2
+
+
+def test_file_of_google_drive_without_content_type(
+    file_server: FileServer, downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(GoogleDriveSource, "DOWNLOAD_URL", file_server.url("download"))
+    file_server.files["download"] = ServedFile(CONTENT, content_type="")
+    remote_file: RemoteFile = RemoteFile(filename="a.bin", sources=(GoogleDriveSource("abc"),), sha256=DIGEST)
+    assert downloader.download(remote_file).read_bytes() == CONTENT
+
+
+def test_google_drive_and_hugging_face_need_no_digest() -> None:
+    hub: HuggingFaceSource = HuggingFaceSource(repository_id="o/r", filename="a")
+    assert RemoteFile(filename="a.bin", sources=(GoogleDriveSource("abc"), hub)).sha256 is None
+
+
 def test_google_drive_progress_receives_the_file_name(
     file_server: FileServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -167,6 +208,35 @@ def test_hugging_face_file_stays_in_hub_cache_and_is_hashed_once(
     assert downloader.download(remote_file) == hub.path
     assert len(hashed) == 1
     assert [call["local_files_only"] for call in hub.calls] == [True, True]
+
+
+def test_hugging_face_file_is_verified_again_after_a_change(
+    tmp_path: Path, downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hub: FakeHub = FakeHub(hub_file(tmp_path, CONTENT))
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub.download)
+    source: HuggingFaceSource = HuggingFaceSource(repository_id="o/r", filename="a.onnx")
+    remote_file: RemoteFile = RemoteFile(filename="a.onnx", sources=(source,), sha256=DIGEST)
+    assert downloader.download(remote_file) == hub.path
+    hub.path.write_bytes(b"changed")
+    with pytest.raises(DownloadError, match="sha256"):
+        downloader.download(remote_file)
+    # A later snapshot of the same file lies at another path of the cache.
+    hub.path = tmp_path / "hub" / "later.onnx"
+    hub.path.write_bytes(CONTENT)
+    assert downloader.download(remote_file) == hub.path
+
+
+def test_policy_limits_files_of_the_hub_cache(
+    tmp_path: Path, downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", FakeHub(hub_file(tmp_path, CONTENT)).download)
+    source: HuggingFaceSource = HuggingFaceSource(repository_id="o/r", filename="a.onnx")
+    remote_file: RemoteFile = RemoteFile(filename="a.onnx", sources=(source,), sha256=DIGEST)
+    exact: DownloadPolicy = DownloadPolicy(max_size_bytes=len(CONTENT))
+    with pytest.raises(DownloadError, match="policy allows"):
+        replace(downloader, policy=DownloadPolicy(max_size_bytes=len(CONTENT) - 1)).download(remote_file)
+    assert replace(downloader, policy=exact).download(remote_file).read_bytes() == CONTENT
 
 
 def test_dead_original_is_not_contacted_once_the_mirror_is_cached(

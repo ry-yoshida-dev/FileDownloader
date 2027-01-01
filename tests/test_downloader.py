@@ -2,6 +2,7 @@ import hashlib
 import threading
 from pathlib import Path
 
+import filelock
 import pytest
 from file_server import FileServer
 from hugging_face_account import HubSettings
@@ -222,6 +223,21 @@ def test_redirects_are_followed_but_not_to_other_schemes(file_server: FileServer
     assert downloader.download(remote(file_server, "moved.bin")).read_bytes() == CONTENT
     with pytest.raises(DownloadError, match="file:///etc/passwd"):
         downloader.download(remote(file_server, "escape.bin", sha256="0" * 64))
+
+
+def test_waiting_for_another_process_ends_after_the_lock_timeout(file_server: FileServer, tmp_path: Path) -> None:
+    downloader: FileDownloader = FileDownloader(cache=CacheDirectory(tmp_path), lock_timeout_seconds=0.0)
+    remote_file: RemoteFile = remote(file_server, "a.bin")
+    file_server.files["a.bin"] = ServedFile(CONTENT)
+    with downloader.cache.lock(remote_file, None), pytest.raises(filelock.Timeout):
+        downloader.download(remote_file)
+    assert file_server.requests == []
+    assert downloader.download(remote_file).read_bytes() == CONTENT
+
+
+def test_download_error_needs_a_failure() -> None:
+    with pytest.raises(ValueError, match="at least one"):
+        DownloadError("a.bin", ())
 
 
 def test_lock_timeout_must_not_be_negative(tmp_path: Path) -> None:
