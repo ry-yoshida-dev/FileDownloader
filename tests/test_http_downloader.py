@@ -50,10 +50,11 @@ def test_progress_of_a_resumed_transfer_begins_at_the_partial_file(
 ) -> None:
     monkeypatch.setattr(RecordingProgress, "finished", [])
     file_server.files["a.bin"] = ServedFile(CONTENT)
-    leave_partial(http, destination, CONTENT[:4], ServedFile(CONTENT).etag)
+    leave_partial(http, destination, CONTENT[:1], ServedFile(CONTENT).etag)
     http.download(file_server.url("a.bin"), destination, "a.bin", RecordingProgress)
     assert destination.read_bytes() == CONTENT
     assert RecordingProgress.finished == [(10, "a.bin", 10)]
+    assert file_server.last_headers("a.bin")["Range"] == "bytes=1-"
 
 
 def test_partial_file_longer_than_the_file_is_replaced(
